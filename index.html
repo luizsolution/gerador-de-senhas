@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Senhas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .page { display: none; }
+        .page.active { display: block; }
+        input:disabled, button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .loader {
+            border: 4px solid #f3f3f3; border-top: 4px solid #3498db;
+            border-radius: 50%; width: 24px; height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        :is(input, select, textarea):invalid:not(:placeholder-shown) {
+            border-color: #ef4444;
+        }
+        /* Estilo para o modal */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: white; padding: 20px; border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); max-width: 400px;
+            width: 90%; text-align: left;
+        }
+        .modal-image {
+            max-width: 100%; height: auto; margin-top: 15px; border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+
+        <div id="paginaInfo" class="page active">
+            <h1 class="text-2xl font-bold mb-6 text-center text-gray-700">Informações Iniciais</h1>
+            <form id="infoForm" novalidate>
+                <div class="mb-4"><label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email:</label><input type="email" id="email" name="email" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></div>
+                <div class="mb-4"><label for="nome" class="block text-sm font-medium text-gray-700 mb-1">Nome:</label><input type="text" id="nome" name="nome" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></div>
+                <div class="mb-4"><label for="empresa" class="block text-sm font-medium text-gray-700 mb-1">Empresa:</label><input type="text" id="empresa" name="empresa" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></div>
+                <div class="mb-4"><label for="loja" class="block text-sm font-medium text-gray-700 mb-1">Loja:</label><input type="text" id="loja" name="loja" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></div>
+                <div class="mb-4"><label for="pedido" class="block text-sm font-medium text-gray-700 mb-1">Pedido:</label><input type="text" id="pedido" name="pedido" required class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></div>
+                
+                <div class="mt-6 border-t pt-6">
+                    <p class="text-center text-sm font-medium text-gray-600 mb-4">Selecione o tipo de senha:</p>
+                    <div class="space-y-4">
+                        <button type="button" data-target-page="paginaCpco" disabled class="btn-navegar w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 flex items-center justify-center">
+                            <span class="btn-text">Placa C.PCO</span>
+                        </button>
+                        <button type="button" data-target-page="paginaPco" disabled class="btn-navegar w-full bg-teal-600 text-white py-2 px-4 rounded-md hover:bg-teal-700 flex items-center justify-center">
+                            <span class="btn-text">Placa PCO</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <div id="paginaCpco" class="page">
+            <button type="button" class="btnVoltar mb-4 text-sm text-indigo-600 hover:text-indigo-800">&larr; Voltar</button>
+            <h1 class="text-2xl font-bold mb-6 text-center text-gray-700">Gerador de Senha - C.PCO</h1>
+            <div class="mb-4 flex items-center">
+                <label for="sequencia" class="block text-sm font-medium text-gray-700 mb-1 mr-2">Sequência (16 caracteres):</label>
+                <button type="button" id="btnHelpCpco" class="text-gray-500 hover:text-gray-700 focus:outline-none mb-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.546-1.619 2.062-2.316 3.655-2.025 1.5.286 2.802 1.326 2.91 2.805.111 1.488-1.488 2.21-2.941 2.404-1.397.19-2.732.008-3.326-.774L9 11m0 5h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+            </div>
+            <input type="text" id="sequencia" maxlength="16" placeholder="Digite a sequência aqui" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 uppercase">
+            <p id="charCount" class="text-xs text-gray-500 mt-1">0/16 caracteres</p>
+            <button type="button" id="btnGerarSenhaCpco" disabled class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 flex items-center justify-center mt-4">
+                <span class="btn-text">Gerar Senha e Salvar</span><span class="loader hidden ml-2"></span>
+            </button>
+            <div id="resultadoAreaCpco" class="mt-6 p-4 bg-gray-50 border rounded-md hidden">
+                <h3 class="text-lg font-semibold text-gray-700">Senha Gerada:</h3><p id="senhaGeradaCpco" class="text-2xl text-indigo-600 font-mono"></p>
+            </div>
+             <p id="erroCpco" class="text-red-500 text-sm mt-2 hidden"></p>
+        </div>
+
+        <div id="paginaPco" class="page">
+            <button type="button" class="btnVoltar mb-4 text-sm text-indigo-600 hover:text-indigo-800">&larr; Voltar</button>
+            <h1 class="text-2xl font-bold mb-6 text-center text-gray-700">Gerador de Senha - PCO</h1>
+            <div class="mb-4 flex items-center">
+                <label for="versaoPco" class="block text-sm font-medium text-gray-700 mb-1 mr-2">Selecione a Versão:</label>
+                <button type="button" id="btnHelpPco" class="text-gray-500 hover:text-gray-700 focus:outline-none mb-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.546-1.619 2.062-2.316 3.655-2.025 1.5.286 2.802 1.326 2.91 2.805.111 1.488-1.488 2.21-2.941 2.404-1.397.19-2.732.008-3.326-.774L9 11m0 5h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+            </div>
+            <select id="versaoPco" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500">
+                <option value="" disabled selected>-- Escolha uma versão --</option>
+                <option value="3.0.001">3.0.001</option><option value="2.8.009B">2.8.009B</option><option value="2.8.004">2.8.004</option>
+                <option value="4.0.003">4.0.003</option><option value="4.0.018B">4.0.018B</option><option value="4.0.024B">4.0.024B</option>
+                <option value="4.2.008">4.2.008</option><option value="4.4.002">4.4.002</option><option value="4.4.012B">4.4.012B</option>
+                <option value="4.4.003B">4.4.003B</option><option value="4.4.09B">4.4.09B</option>
+            </select>
+            <div id="campoUidPco" class="mb-4 hidden mt-4">
+                <label for="uidPco" class="block text-sm font-medium text-gray-700 mb-1">UID (4 ou 5 números):</label>
+                <input type="text" id="uidPco" maxlength="5" inputmode="numeric" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500">
+                 <p id="erroUidPco" class="text-red-500 text-sm mt-2 hidden">Favor verificar UID</p>
+            </div>
+            <button type="button" id="btnGerarSenhaPco" disabled class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 flex items-center justify-center mt-4">
+                <span class="btn-text">Gerar Senha e Salvar</span><span class="loader hidden ml-2"></span>
+            </button>
+            <div id="resultadoAreaPco" class="mt-6 p-4 bg-gray-50 border rounded-md hidden">
+                <h3 class="text-lg font-semibold text-gray-700">Senha Gerada:</h3><p id="senhaGeradaPco" class="text-2xl text-teal-600 font-mono"></p>
+            </div>
+             <p id="erroPco" class="text-red-500 text-sm mt-2 hidden"></p>
+        </div>
+    </div>
+
+    <div id="modalCpco" class="modal hidden">
+        <div class="modal-content">
+            <h3 class="text-lg font-bold mb-2">Como encontrar a Sequência (C.PCO)</h3>
+            <p class="text-sm text-gray-700">Para encontrar a sequência (16 caracteres):</p>
+            <ol class="list-decimal list-inside text-sm text-gray-700 mt-2">
+                <li>Aperte juntos os botões **"Alarme + Enter"**.</li>
+                <li>Navegue até a linha **"Information"** e aperte **ENTER**.</li>
+                <li>Navegue até a linha **"Pco Info"** e aperte **ENTER**.</li>
+                <li>Aperte a **seta para baixo** para ver a sequência.</li>
+            </ol>
+            <img src="https://i.ibb.co/20X0CtQ2/CPCO.jpg" alt="Exemplo de tela C.PCO" class="modal-image">
+            <button class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 float-right" onclick="hideModal('modalCpco')">Fechar</button>
+        </div>
+    </div>
+
+    <div id="modalPco" class="modal hidden">
+        <div class="modal-content">
+            <h3 class="text-lg font-bold mb-2">Como encontrar a Versão (PCO)</h3>
+            <p class="text-sm text-gray-700">Para encontrar a versão do software navegue nas páginas iniciais da placa.</p>
+            <img src="https://i.ibb.co/prZY8H6Y/PCO5.jpg" alt="Exemplo de tela PCO" class="modal-image">
+            <button class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 float-right" onclick="hideModal('modalPco')">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynt0V8dEWjlGtGJd5ebRzhteljTJeekMaTkFeQV6fxUw1WudR7zmWCqHBspGpWli2O/exec"; // Certifique-se de colocar sua URL aqui!
+
+        let initialFormData = {};
+
+        const pages = document.querySelectorAll('.page');
+        const infoForm = document.getElementById('infoForm');
+        const allInfoInputs = Array.from(infoForm.querySelectorAll('input[required]'));
+        const navigationButtons = document.querySelectorAll('.btn-navegar');
+        document.querySelectorAll('.btnVoltar').forEach(b => b.addEventListener('click', () => navigateToPage('paginaInfo')));
+
+        function navigateToPage(pageId) {
+            pages.forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function checkInfoForm() {
+            navigationButtons.forEach(btn => btn.disabled = !infoForm.checkValidity());
+        }
+        allInfoInputs.forEach(input => input.addEventListener('input', checkInfoForm));
+
+        navigationButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                if (!infoForm.checkValidity()) { infoForm.reportValidity(); return; }
+                const formData = new FormData(infoForm);
+                initialFormData = Object.fromEntries(formData.entries());
+                navigateToPage(button.dataset.targetPage);
+            });
+        });
+
+        async function gerarSenhaESalvar(button, formData) {
+            const tipoPlacaRaw = formData.get('tipoPlaca');
+            let erroElement, resultadoArea, senhaGeradaElement;
+
+            if (tipoPlacaRaw === 'C.PCO') {
+                erroElement = document.getElementById('erroCpco');
+                resultadoArea = document.getElementById('resultadoAreaCpco');
+                senhaGeradaElement = document.getElementById('senhaGeradaCpco');
+            } else { // PCO
+                erroElement = document.getElementById('erroPco');
+                resultadoArea = document.getElementById('resultadoAreaPco');
+                senhaGeradaElement = document.getElementById('senhaGeradaPco');
+            }
+
+            const loader = button.querySelector('.loader');
+            const btnText = button.querySelector('.btn-text');
+            
+            loader.classList.remove('hidden'); 
+            btnText.classList.add('hidden'); 
+            button.disabled = true;
+            erroElement.classList.add('hidden'); 
+            resultadoArea.classList.add('hidden');
+            
+            try {
+                const response = await fetch(SCRIPT_URL, { method: 'POST', body: formData });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    senhaGeradaElement.textContent = data.senhaGerada;
+                    resultadoArea.classList.remove('hidden');
+                } else {
+                    throw new Error(data.message || 'Erro no servidor.');
+                }
+            } catch (error) {
+                erroElement.textContent = `Erro: ${error.message}`;
+                erroElement.classList.remove('hidden');
+            } finally {
+                loader.classList.add('hidden'); 
+                btnText.classList.remove('hidden');
+                
+                if (tipoPlacaRaw === 'C.PCO') {
+                    button.disabled = document.getElementById('sequencia').value.length !== 16;
+                } else {
+                    validarFormPco();
+                }
+            }
+        }
+
+        // --- PÁGINA C.PCO ---
+        const sequenciaInput = document.getElementById('sequencia');
+        const btnGerarSenhaCpco = document.getElementById('btnGerarSenhaCpco');
+        sequenciaInput.addEventListener('input', () => {
+            document.getElementById('charCount').textContent = `${sequenciaInput.value.length}/16 caracteres`;
+            btnGerarSenhaCpco.disabled = sequenciaInput.value.length !== 16 || !/^[0-9A-F]{16}$/.test(sequenciaInput.value);
+        });
+        btnGerarSenhaCpco.addEventListener('click', () => {
+            const finalFormData = new FormData();
+            for (const key in initialFormData) { finalFormData.append(key, initialFormData[key]); }
+            
+            const sequenciaValue = sequenciaInput.value.toUpperCase();
+            finalFormData.append('tipoPlaca', 'C.PCO');
+            finalFormData.append('sequencia', sequenciaValue);
+            finalFormData.append('versaoPlaca', ''); 
+            finalFormData.append('uid', sequenciaValue); // Agora envia a sequência como UID
+            
+            gerarSenhaESalvar(btnGerarSenhaCpco, finalFormData);
+        });
+
+        // --- PÁGINA PCO ---
+        const versaoPco = document.getElementById('versaoPco');
+        const campoUidPco = document.getElementById('campoUidPco');
+        const uidPcoInput = document.getElementById('uidPco');
+        const btnGerarSenhaPco = document.getElementById('btnGerarSenhaPco');
+        const versoesComUid = ["4.2.008", "4.4.002", "4.4.012B", "4.4.003B", "4.4.09B"];
+
+        function validarFormPco() {
+            const versao = versaoPco.value; 
+            let uidValido = true;
+            if (versoesComUid.includes(versao)) {
+                const uid = uidPcoInput.value;
+                uidValido = uid === "" || (uid.length >= 4 && uid.length <= 5 && /^\d+$/.test(uid));
+                document.getElementById('erroUidPco').classList.toggle('hidden', !uidValido);
+            } else { 
+                document.getElementById('erroUidPco').classList.add('hidden'); 
+            }
+            btnGerarSenhaPco.disabled = !versao || !uidValido;
+        }
+        versaoPco.addEventListener('change', () => {
+            campoUidPco.classList.toggle('hidden', !versoesComUid.includes(versaoPco.value));
+            uidPcoInput.value = ''; 
+            validarFormPco();
+        });
+        uidPcoInput.addEventListener('input', () => {
+            uidPcoInput.value = uidPcoInput.value.replace(/\D/g, ''); 
+            validarFormPco();
+        });
+        btnGerarSenhaPco.addEventListener('click', () => {
+            const finalFormData = new FormData();
+            for (const key in initialFormData) { finalFormData.append(key, initialFormData[key]); }
+            finalFormData.append('tipoPlaca', 'PCO');
+            finalFormData.append('versaoPlaca', versaoPco.value);
+            finalFormData.append('uid', uidPcoInput.value);
+            finalFormData.append('sequencia', ''); // Envia vazio para PCO
+            gerarSenhaESalvar(btnGerarSenhaPco, finalFormData);
+        });
+
+        // --- Lógica dos Modais de Ajuda ---
+        const modalCpco = document.getElementById('modalCpco');
+        const btnHelpCpco = document.getElementById('btnHelpCpco');
+        const modalPco = document.getElementById('modalPco');
+        const btnHelpPco = document.getElementById('btnHelpPco');
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        btnHelpCpco.addEventListener('click', () => showModal('modalCpco'));
+        btnHelpPco.addEventListener('click', () => showModal('modalPco'));
+
+        window.addEventListener('click', (event) => {
+            if (event.target === modalCpco) {
+                hideModal('modalCpco');
+            }
+            if (event.target === modalPco) {
+                hideModal('modalPco');
+            }
+        });
+
+    </script>
+</body>
+</html>
